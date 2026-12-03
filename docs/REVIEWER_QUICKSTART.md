@@ -13,6 +13,17 @@ On a compatible Windows Git Bash environment:
 
 See [GITBASH_SETUP.md](../GITBASH_SETUP.md) and [README](../README.md) for prerequisites and the exact control-flow scope.
 
+## Run the offline release smoke and recovery model
+
+From the repository root after installing the locked runtime dependencies:
+
+```bash
+python -m examples.release_smoke
+python -W error::ResourceWarning tests/recovery_harness.py
+```
+
+The smoke prints a denied proposal, one successful synthetic journal effect, and a denied retry of the same authorization. It uses no external service and does not model process recovery. The separate multi-process SQLite model exercises a lost acknowledgement, restart, and reconciliation without repeating the synthetic provider effect. Neither check establishes recovery across separately operated services or with a real provider. That is tracked in [issue #10](https://github.com/murrayglenn75-beep/ai-authority-kernel/issues/10).
+
 ## Inspect the trust boundaries
 
 - Trace model request → gateway authorization → signed scoped grant → independent resource verification → isolated broker → provider → audit evidence.
