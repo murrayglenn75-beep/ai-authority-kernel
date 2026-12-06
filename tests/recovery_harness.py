@@ -105,7 +105,22 @@ class RecoveryModelTests(unittest.TestCase):
             self.fail("worker timeout")
         self.assertEqual(p.exitcode,23)
         self.assertEqual(row(self.path,"SELECT count(*) FROM effects")[0],1)
-        self.assertTrue(reconcile(self.path,"tx1",epoch))
+        # Start a fresh worker, lease, and connection after acknowledgement loss.
+        submit(self.path,"tx1","payload")
+        retry_epoch=lease(self.path,"tx1")
+        self.assertGreater(retry_epoch,epoch)
+        retry=mp.Process(target=worker,args=(self.path,"tx1","payload",retry_epoch))
+        retry.start()
+        retry.join(10)
+        if retry.is_alive():
+            retry.terminate()
+            retry.join()
+            self.fail("retry worker timeout")
+        self.assertEqual(retry.exitcode,23)
+        self.assertEqual(row(self.path,"SELECT count(*) FROM commands")[0],1)
+        self.assertEqual(row(self.path,"SELECT count(*) FROM effects")[0],1)
+        self.assertFalse(reconcile(self.path,"tx1",epoch))
+        self.assertTrue(reconcile(self.path,"tx1",retry_epoch))
         self.assertEqual(row(self.path,"SELECT state FROM commands")[0],"COMMITTED")
 
     def test_conflicting_replay_denied(self):

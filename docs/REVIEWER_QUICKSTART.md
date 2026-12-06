@@ -22,7 +22,7 @@ python -m examples.release_smoke
 python -W error::ResourceWarning tests/recovery_harness.py
 ```
 
-The smoke prints a denied proposal, one successful synthetic journal effect, and a denied retry of the same authorization. It uses no external service and does not model process recovery. The separate multi-process SQLite model exercises a lost acknowledgement, restart, and reconciliation without repeating the synthetic provider effect. Neither check establishes recovery across separately operated services or with a real provider. That is tracked in [issue #10](https://github.com/murrayglenn75-beep/ai-authority-kernel/issues/10).
+The smoke prints a denied proposal, one successful synthetic journal effect, and a denied retry of the same authorization. It uses no external service and does not model process recovery. The separate multi-process SQLite model exercises a lost acknowledgement, a fresh worker retry, and reconciliation with exactly one journal-only effect. Neither check establishes recovery across separately operated services or with a real provider. That is tracked in [issue #10](https://github.com/murrayglenn75-beep/ai-authority-kernel/issues/10).
 
 ## Inspect the trust boundaries
 
