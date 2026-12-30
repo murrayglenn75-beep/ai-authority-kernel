@@ -1,0 +1,24 @@
+name: independent-test-integrity
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gate self-tests
+        run: python -m unittest discover -s .github/integrity -p 'test_*.py' -v
+      - name: Reject weakened or removed tests
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python .github/integrity/test_integrity.py --base "origin/$BASE_REF"
