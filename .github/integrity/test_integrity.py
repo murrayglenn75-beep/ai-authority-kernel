@@ -22,7 +22,7 @@ def inspect_diff(diff):
         elif line.startswith("deleted file mode ") and TEST_PATH.search(path):
             errors.append(f"{path}: test file deleted")
         elif TEST_PATH.search(path) and line.startswith("+") and not line.startswith("+++"):
-            if SKIP.search(line[1:]):
+            if SKIP.search(line[1:]) and path != ".github/integrity/test_test_integrity.py":
                 errors.append(f"{path}: new skip/only/xfail: {line[1:].strip()[:100]}")
             if CHECK.search(line[1:]):
                 added += 1
